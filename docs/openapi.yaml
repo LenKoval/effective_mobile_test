@@ -1,1 +1,968 @@
-# Здесь будет OpenAPI описание всех доступных эндпоинтов и моделей данных.
+---
+openapi: 3.0.1
+info:
+  title: Bank Cards API
+  description: Система управления банковскими картами
+  contact:
+    name: Elena Kovaleva
+    url: https://github.com/LenKoval
+    email: lenshemeta@gmail.com
+  version: '1.0'
+servers:
+  - url: http://localhost:8080
+    description: Generated server url
+tags:
+  - name: Управление пользователями
+    description: Контроллер для манипулирования пользователями, доступ осуществляется
+      только администраторам
+  - name: Операции с переводами
+    description: Контроллер для манипулирования переводами денежных средств
+  - name: Операции с банковскими картами
+    description: Контроллер для манипулирования банковскими картами
+  - name: Вход и регистрация
+    description: Контроллер для манипулирования регистрацией и входом в систему
+paths:
+  "/api/v1/transfer":
+    post:
+      tags:
+        - Операции с переводами
+      summary: Перевод средств между своими картами
+      description: Метод предназанчен для перевода денежных средств между своими картами
+        пользователем
+      operationId: transfer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/TransferRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/TransactionResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/cards":
+    get:
+      tags:
+        - Операции с банковскими картами
+      summary: Получение списка банковских карт
+      description: Метод предназанчен для получения списка всех карт администратором
+        и личных карт пользователем
+      operationId: getAll
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+              - BLOCKED
+              - EXPIRED
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PageCardResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+    post:
+      tags:
+        - Операции с банковскими картами
+      summary: Создание новой карты
+      description: Метод предназначен для создания новой банковской карты администратором
+        по ID пользователя
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateCardRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/CardResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/auth/register":
+    post:
+      tags:
+        - Вход и регистрация
+      summary: Регистрация пользователя
+      description: Метод предназначен для регистрации новых пользователей
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RegisterRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/AuthResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/auth/login":
+    post:
+      tags:
+        - Вход и регистрация
+      summary: Авторизация/аутентификация пользователя
+      description: Метод предназначен для проверки зарегестрированных пользователей
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/LoginRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/AuthResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/admin/{id}/role":
+    post:
+      tags:
+        - Управление пользователями
+      summary: Изменить роль пользователя
+      operationId: updateUserRole
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ChangeRoleRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: object
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/cards/{id}/status":
+    patch:
+      tags:
+        - Операции с банковскими картами
+      summary: Изменение статуса банковской карты
+      description: Метод предназначен для изменения статуса банковской карты администратором
+        и запросана блокировку личной банковской карты пользователем
+      operationId: updateCardStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UpdateCardStatusRequestDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: object
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/cards/{id}":
+    get:
+      tags:
+        - Операции с банковскими картами
+      summary: Получение банковской карты по ID
+      operationId: getById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: object
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+    delete:
+      tags:
+        - Операции с банковскими картами
+      summary: Удаление банковской карты
+      description: Метод предназачен для удаления банковской карты администратором
+      operationId: delete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/admin":
+    get:
+      tags:
+        - Управление пользователями
+      summary: Получить список всех пользователей
+      operationId: getAll_1
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/UserResponseDto"
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+  "/api/v1/admin/{id}":
+    get:
+      tags:
+        - Управление пользователями
+      summary: Получить пользователя по ID
+      operationId: getUserById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: object
+        '400':
+          description: Bad Request
+          content:
+            "*/*":
+              schema:
+                oneOf:
+                  - "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                  - "$ref": "#/components/schemas/ErrorResponseDto"
+        '401':
+          description: Unauthorized
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '403':
+          description: Forbidden
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '404':
+          description: Not Found
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '409':
+          description: Conflict
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+        '500':
+          description: Internal Server Error
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ErrorResponseDto"
+components:
+  schemas:
+    ErrorResponseDto:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+    ValidationErrorResponseDto:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    TransferRequestDto:
+      required:
+        - amount
+        - fromCardId
+        - toCardId
+      type: object
+      properties:
+        fromCardId:
+          type: integer
+          description: ID карты-отправителя
+          format: int64
+          example: 1
+        toCardId:
+          type: integer
+          description: ID карты-получателя
+          format: int64
+          example: 2
+        amount:
+          minimum: 0.01
+          exclusiveMinimum: false
+          type: number
+          description: Сумма перевода
+          example: 5000
+        description:
+          type: string
+          description: Описание перевода (необязательное)
+          example: Transfer to savings card
+      description: Запрос на перевод средств между картами пользователя
+    TransactionResponseDto:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Сообщение об успешной операции
+          example: Transfer completed successfully
+        fromCardNumber:
+          type: string
+          description: Номер карты-отправителя
+          example: "**** **** **** 1111"
+        toCardNumber:
+          type: string
+          description: Номер карты-получателя
+          example: "**** **** **** 2222"
+        amount:
+          type: number
+          description: Сумма перевода
+          example: 5000
+        description:
+          type: string
+          description: Описание перевода
+          example: Побаловать самого себя
+      description: Ответ при успешном переводе между картами
+    CreateCardRequestDto:
+      required:
+        - balance
+        - userId
+      type: object
+      properties:
+        userId:
+          type: integer
+          description: ID пользователя, которому будет принадлежать карта
+          format: int64
+          example: 1
+        balance:
+          minimum: 0
+          exclusiveMinimum: false
+          type: number
+          description: Начальный баланс карты
+          example: 100000
+      description: Запрос на создание карты
+    CardResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Идентификатор карты
+          format: int64
+          example: 1
+        maskedCardNumber:
+          type: string
+          description: Маскированный номер карты
+          example: "**** **** **** 1234"
+        expirationDate:
+          type: string
+          description: Дата окончания срока действия
+          format: date
+          example: '2027-04-17'
+        status:
+          type: string
+          description: Статус карты
+          example: ACTIVE
+        balance:
+          type: number
+          description: Баланс карты
+          example: 100000
+        ownerId:
+          type: integer
+          description: ID владельца карты
+          format: int64
+          example: 2
+      description: Ответ с информацией о банковской карте
+    RegisterRequestDto:
+      required:
+        - email
+        - password
+        - role
+      type: object
+      properties:
+        email:
+          type: string
+          description: Email пользователя
+          example: user@gmail.com
+        password:
+          maxLength: 2147483647
+          minLength: 5
+          type: string
+          description: Пароль
+          example: '12345'
+        role:
+          type: string
+          description: Роль пользователя (ROLE_USER или ROLE_ADMIN)
+          example: ROLE_USER
+          enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+      description: Запрос для регистрации пользователя
+    AuthResponseDto:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT токен
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJVc2VyIGRldGFpbHMiLCJlbWFpbCI6ImF0dXIuZHpoZW5iYXpAZ21haWwuY29tIiwiaWF0IjoxNzQ0OTgxMTU0LCJpc3MiOiJEemhlbmJheiIsImV4cCI6MTc0NDk4NDc1NH0.FGVblpyeP6oxCANBzVlw7RtX8wQ45g8tq6Xtr4TvLhk
+      description: Ответ при успешной аутентификации (JWT токен)
+    LoginRequestDto:
+      required:
+        - email
+        - password
+      type: object
+      properties:
+        email:
+          type: string
+          description: Email пользователя
+          example: user@gmail.com
+        password:
+          type: string
+          description: Пароль
+          example: '12345'
+      description: Запрос для входа пользователя
+    ChangeRoleRequestDto:
+      required:
+        - newRole
+      type: object
+      properties:
+        newRole:
+          type: string
+          description: Новая роль пользователя
+          example: ROLE_ADMIN
+          enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+      description: Запрос на изменение роли пользователя
+    UpdateCardStatusRequestDto:
+      required:
+        - newStatus
+      type: object
+      properties:
+        newStatus:
+          type: string
+          description: Новый статус карты
+          example: BLOCKED
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - EXPIRED
+    PageCardResponseDto:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        first:
+          type: boolean
+        last:
+          type: boolean
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CardResponseDto"
+        number:
+          type: integer
+          format: int32
+        sort:
+          "$ref": "#/components/schemas/SortObject"
+        pageable:
+          "$ref": "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        empty:
+          type: boolean
+    PageableObject:
+      type: object
+      properties:
+        offset:
+          type: integer
+          format: int64
+        sort:
+          "$ref": "#/components/schemas/SortObject"
+        pageNumber:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        paged:
+          type: boolean
+        unpaged:
+          type: boolean
+    SortObject:
+      type: object
+      properties:
+        empty:
+          type: boolean
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+    UserResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор пользователя
+          format: int64
+          example: 1
+        email:
+          type: string
+          description: Email пользователя
+          example: admin@gmail.com
+        role:
+          type: string
+          description: Роль пользователя
+          example: ROLE_ADMIN
+          enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+      description: Информация о пользователе
+  securitySchemes:
+    Bearer Authentication:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
